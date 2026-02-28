@@ -1,0 +1,320 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TBL 2 Physiology & Histology Exam</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700&family=Cairo:wght@400;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root { --primary: #0056b3; --secondary: #004494; --accent: #e63946; --bg: #f1f5f9; --text: #2d3436; --white: #ffffff; --success: #2ecc71; --error: #e74c3c; }
+        body { font-family: 'Poppins', sans-serif; background-color: var(--bg); color: var(--text); margin: 0; display: flex; justify-content: center; align-items: center; min-height: 100vh; }
+        .container { background: var(--white); width: 95%; max-width: 700px; border-radius: 20px; box-shadow: 0 10px 30px rgba(0,0,0,0.1); padding: 25px; text-align: center; position: relative; }
+        
+        header h1 { color: var(--primary); margin: 0; font-size: 1.6rem; letter-spacing: 0.5px; font-weight: 700; }
+        header p { color: #666; font-size: 0.9rem; margin-top: 5px; }
+
+        .btn { background: linear-gradient(45deg, var(--primary), var(--secondary)); color: white; border: none; padding: 14px 35px; font-size: 1.1rem; border-radius: 50px; cursor: pointer; font-family: 'Poppins', sans-serif; margin-top: 20px; transition: transform 0.2s, box-shadow 0.2s; box-shadow: 0 4px 15px rgba(0,86,179,0.3); font-weight: 600; width: 100%; max-width: 280px; }
+        .btn:hover { transform: translateY(-2px); box-shadow: 0 6px 20px rgba(0,86,179,0.4); }
+        
+        .question-box { font-size: 1.15rem; font-weight: 600; margin-bottom: 25px; text-align: left; color: #1a1a1a; line-height: 1.6; border-left: 4px solid var(--accent); padding-left: 15px; }
+        
+        .options { display: flex; flex-direction: column; gap: 12px; }
+        .option-btn { background: var(--white); border: 2px solid #e2e8f0; padding: 16px; border-radius: 12px; cursor: pointer; text-align: left; transition: all 0.2s; font-weight: 500; color: #4a5568; position: relative; font-size: 1rem; }
+        .option-btn:hover { background: #f8fafc; border-color: var(--primary); color: var(--primary); }
+        .option-btn.correct { background: #dcfce7; border-color: var(--success); color: #166534; }
+        .option-btn.wrong { background: #fee2e2; border-color: var(--error); color: #991b1b; }
+        .option-btn.disabled { pointer-events: none; opacity: 0.7; }
+        
+        /* Explanation Box - RTL for Arabic */
+        .explanation-box { display: none; background: #e0f2fe; border-right: 5px solid var(--primary); padding: 20px; margin-top: 25px; text-align: right; direction: rtl; border-radius: 12px; font-family: 'Cairo', sans-serif; font-size: 1.05rem; line-height: 1.8; color: #0c4a6e; }
+        
+        .screen { display: none; animation: fadeIn 0.4s ease; }
+        .screen.active { display: block; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+        
+        .progress-bar { width: 100%; height: 10px; background: #e2e8f0; margin: 20px 0 30px 0; border-radius: 10px; overflow: hidden; }
+        .progress-fill { height: 100%; background: var(--success); width: 0%; transition: width 0.4s ease; }
+        
+        .section-badge { display: inline-block; background: #e2e8f0; color: var(--secondary); padding: 5px 12px; border-radius: 6px; font-size: 0.85rem; font-weight: 700; margin-bottom: 15px; text-transform: uppercase; letter-spacing: 1px; }
+
+        .score-circle { width: 150px; height: 150px; border-radius: 50%; background: var(--primary); color: white; display: flex; align-items: center; justify-content: center; font-size: 3rem; font-weight: bold; margin: 0 auto 20px auto; box-shadow: 0 10px 25px rgba(0,86,179,0.4); }
+    </style>
+</head>
+<body>
+<div class="container">
+    <div id="start-screen" class="screen active">
+        <header>
+            <h1>Medical Exam Simulator</h1>
+            <p>Dr. El-Sayed El-Badawy</p>
+        </header>
+        <div style="margin: 30px 0;">
+            <img src="https://cdn-icons-png.flaticon.com/512/387/387561.png" width="100" alt="Medical Icon">
+        </div>
+        <h2 style="color:var(--text); margin-bottom: 10px;">TBL 2: Physiology & Histology</h2>
+        <p style="color:#666; margin-bottom: 30px;">Contains 10 High-Yield Questions extracted directly from the TBL sheets.</p>
+        <button class="btn" onclick="startQuiz()">Start Exam 📝</button>
+    </div>
+
+    <div id="quiz-screen" class="screen">
+        <div style="display:flex; justify-content:space-between; align-items:center;">
+            <span id="section-tag" class="section-badge">Physiology</span>
+            <span id="timer" style="color:var(--error); font-weight:bold;"></span>
+        </div>
+        <div class="progress-bar"><div id="progress" class="progress-fill"></div></div>
+        
+        <div class="question-box" id="question-text"></div>
+        <div class="options" id="options-container"></div>
+        
+        <div id="explanation" class="explanation-box">
+            <strong>💡 دكتور السيد بيوضحلك:</strong><br>
+            <span id="explanation-text"></span>
+        </div>
+        
+        <button id="next-btn" class="btn" style="display:none; margin-left: auto; margin-right: auto;" onclick="nextQuestion()">Next Question ➡️</button>
+    </div>
+
+    <div id="result-screen" class="screen">
+        <h2>Exam Completed!</h2>
+        <div class="score-circle" id="final-score">0%</div>
+        <div style="font-size: 1.2rem; font-weight: 600; color: var(--secondary); margin-bottom: 30px;" id="rank-text"></div>
+        
+        <div style="background: #f8f9fa; border: 1px dashed var(--secondary); padding: 20px; border-radius: 12px; margin-bottom: 25px;">
+            <p style="margin:0 0 10px 0; font-weight:600;">Share your result with Dr. El-Sayed:</p>
+            <a href="#" id="wa-share" target="_blank" style="text-decoration:none; color: #25d366; font-weight:bold; font-size:1.1rem; display:flex; align-items:center; justify-content:center; gap:8px;">
+                <img src="https://cdn-icons-png.flaticon.com/512/3670/3670051.png" width="24"> Send via WhatsApp
+            </a>
+        </div>
+        <button class="btn" onclick="location.reload()">Retake Exam 🔄</button>
+    </div>
+    
+    <footer style="margin-top:30px; font-size:0.8rem; color:#aaa; border-top: 1px solid #eee; padding-top: 15px;">
+        Extracted from TBL 2 Documents | 2026
+    </footer>
+</div>
+
+<audio id="sound-correct" src="https://actions.google.com/sounds/v1/cartoon/magic_chime.ogg"></audio>
+<audio id="sound-wrong" src="https://actions.google.com/sounds/v1/alarms/beep_short.ogg"></audio>
+
+<script>
+    // ==========================================
+    // TBL 2 QUESTION BANK (Extracted from Images)
+    // ==========================================
+    
+    const quizTitle = "TBL 2 Physiology & Histology"; 
+
+    const mcqQuestions = [
+        // --- PHYSIOLOGY / PATHOLOGY SECTION (Images 1 & 2) ---
+        {
+            section: "Physiology",
+            question: "A leukocyte count is measured at cells per cubic millimeter. What is the clinical term for a DECREASED count condition?",
+            options: ["Leukocytosis", "Polycythemia", "Leukopenia", "Anemia", "Thrombocytopenia"],
+            correct: 2,
+            explanation: "كلمة '-penia' دايماً معناها نقص في العدد. فـ Leukopenia يعني نقص في خلايا الدم البيضاء. بالمقابل، '-cytosis' يعني زيادة (Leukocytosis). [Source: TBL 2 Question 7]"
+        },
+        {
+            section: "Physiology",
+            question: "Under electron microscopy, eosinophilic granules exhibit a unique internal structure described as having:",
+            options: ["Fine neutrophilic threads connecting chromatin", "Electron lucent granules", "Large metachromatic clusters of heparin", "A homogeneous basophilic matrix without a core", "An electron dense crystalloid core and electron lucent periphery"],
+            correct: 4,
+            explanation: "دي علامة مميزة جداً (Pathognomonic) للـ Eosinophils تحت الميكروسكوب الإلكتروني. الحبيبات بتاعتها بيكون فيها Crystalline core غامق (Dense) وده اللي بيديها الشكل المميز. [Source: TBL 2 Question 8]"
+        },
+        {
+            section: "Physiology",
+            question: "Basophils are functionally and granularly similar to which other type of cell found in connective tissue?",
+            options: ["Mast cells", "Macrophage cells", "Plasma cells", "T-lymphocytes", "Fibroblasts"],
+            correct: 0,
+            explanation: "الـ Basophils والـ Mast cells بيعتبروا 'ولاد عم'. الاتنين بيطلعوا Histamine و Heparin، والاتنين بيشتغلوا في تفاعلات الحساسية (Allergy) عن طريق الـ IgE receptors. الفرق إن الـ Basophil في الدم والـ Mast cell في الأنسجة. [Source: TBL 2 Question 9]"
+        },
+        {
+            section: "Physiology",
+            question: "What staining method can be used to visualize the large granules of basophils?",
+            options: ["Crystal violet and safranin", "Acidophilic stain only", "Hemoglobin-specific stain", "Metachromatic stain and Giemsa stain", "Silver stain"],
+            correct: 3,
+            explanation: "حبيبات الـ Basophils والـ Mast cells عندها خاصية اسمها Metachromasia، يعني لما نصبغها بصبغة زرقاء (زي Toluidine blue أو Giemsa) هي بتغير لون الصبغة وبتظهر بلون بنفسجي/أحمر. [Source: TBL 2 Question 10]"
+        },
+
+        // --- HISTOLOGY SECTION (Images 3 & 4) ---
+        {
+            section: "Histology",
+            question: "A leukocyte shows a multilobed nucleus and fine cytoplasmic granules. Which statement is TRUE regarding this cell?",
+            options: ["It is derived from monoblasts", "It survives weeks in circulation", "Its granules are rich in histamine", "It is the first responder in acute inflammation", "It functions primarily in antigen presentation"],
+            correct: 3,
+            explanation: "الوصف ده (نواة متعددة الفصوص وحبيبات ناعمة) هو تعريف الـ Neutrophil. وظيفتها الأساسية هي الـ First Responder في حالات العدوى البكتيرية والـ Acute Inflammation. [Source: Histology Question 1]"
+        },
+        {
+            section: "Histology",
+            question: "A blood smear shows a large cell with a kidney-shaped nucleus and abundant pale cytoplasm. Which histologic change would occur after this cell enters tissue?",
+            options: ["Loss of granules", "Transformation into a macrophage", "Nuclear segmentation", "Increased basophilia", "Apoptosis within 24 hours"],
+            correct: 1,
+            explanation: "الخلية اللي نواتها شكل الكلية (Kidney-shaped) هي الـ Monocyte. دي بتمشي في الدم فترة قصيرة وبعدين تدخل الأنسجة وتتحول لـ Macrophage عشان تقوم بعملية البلعمة (Phagocytosis). [Source: Histology Question 2]"
+        },
+        {
+            section: "Histology",
+            question: "Which feature BEST explains why erythrocytes appear pink in H&E staining?",
+            options: ["High mitochondrial content", "Presence of acidic proteins", "Haemoglobin affinity for eosin", "Thin plasma membrane", "Lack of nucleus"],
+            correct: 2,
+            explanation: "الـ RBCs لونها أحمر (Acidophilic) عشان مليانة هيموجلوبين. الـ Hemoglobin ده بروتين قاعدي (Basic protein) فبيحب يمسك في الصبغة الحمضية اللي هي الـ Eosin. [Source: Histology Question 3]"
+        },
+        {
+            section: "Histology",
+            question: "Why do erythrocytes lack nuclei and organelles from a histologic and functional view?",
+            options: ["To prevent immune recognition", "To increase oxygen affinity", "To maximize surface area and haemoglobin content", "To shorten lifespan", "To allow mitotic division"],
+            correct: 2,
+            explanation: "ربنا خلق كرات الدم الحمراء فاضية (Biconcave disc) من غير نواة عشان يوسع مكان لأكبر كمية هيموجلوبين، وكمان عشان يزود مساحة السطح (Surface Area) لتبادل الغازات بكفاءة. [Source: Histology Question 4]"
+        },
+        {
+            section: "Histology",
+            question: "Which of the following describes the appearance of a hyperchromic red blood cell?",
+            options: ["Deeply stained periphery with a stained center (Loss of central pallor)", "Uniformly pale throughout", "Acidophilic with a pale center", "Colorless with blue granules", "Deeply stained basophilic segmented nuclei"],
+            correct: 0,
+            explanation: "الطبيعي إن الـ RBC بيكون نصها فاتح (Central Pallor). لما تبقى Hyperchromic (زي في حالة الـ Spherocytosis) الخلية بتبقى مكورة ومليانة صبغة، فالجزء الفاتح اللي في النص بيختفي وبتبقى غامقة كلها. [Source: Histology Question 5]"
+        },
+        {
+            section: "Histology",
+            question: "A peripheral blood smear reveals erythrocytes with different diameters measured. Which clinical term accurately describes this finding?",
+            options: ["Spherocytosis", "Anisocytosis", "Macrocytic anemia", "Microcytic anemia", "Polycythemia"],
+            correct: 1,
+            explanation: "كلمة Aniso- باللاتيني يعني (Unequal) أو غير متساوي. فـ Anisocytosis هو المصطلح الطبي لوجود اختلاف في أحجام (Diameter) كرات الدم الحمراء. (لو اختلاف في الشكل يبقى Poikilocytosis). [Source: Histology Question 6]"
+        }
+    ];
+
+    // ==========================================
+
+    let currentQuestionIndex = 0;
+    let score = 0;
+    let timer;
+    const timePerQuestion = 60; // 60 seconds per question
+
+    function startQuiz() {
+        document.getElementById('start-screen').classList.remove('active');
+        document.getElementById('quiz-screen').classList.add('active');
+        loadQuestion();
+    }
+
+    function loadQuestion() {
+        resetState();
+        const currentQuestion = mcqQuestions[currentQuestionIndex];
+        
+        // Update Section Tag
+        document.getElementById('section-tag').innerText = currentQuestion.section;
+        
+        // Update Question Text
+        document.getElementById('question-text').innerText = (currentQuestionIndex + 1) + ". " + currentQuestion.question;
+        
+        // Update Progress
+        const progressPercent = ((currentQuestionIndex) / mcqQuestions.length) * 100;
+        document.getElementById('progress').style.width = progressPercent + "%";
+
+        // Generate Options
+        const container = document.getElementById('options-container');
+        container.innerHTML = '';
+
+        currentQuestion.options.forEach((option, index) => {
+            const button = document.createElement('button');
+            button.innerText = option;
+            button.classList.add('option-btn');
+            button.onclick = () => selectAnswer(index, button);
+            container.appendChild(button);
+        });
+        
+        startTimer();
+    }
+
+    function resetState() {
+        clearInterval(timer);
+        document.getElementById('next-btn').style.display = 'none';
+        document.getElementById('explanation').style.display = 'none';
+        document.getElementById('timer').innerText = '';
+    }
+
+    function startTimer() {
+        let timeLeft = timePerQuestion;
+        document.getElementById('timer').innerText = `⏳ ${timeLeft}s`;
+        
+        timer = setInterval(() => {
+            timeLeft--;
+            document.getElementById('timer').innerText = `⏳ ${timeLeft}s`;
+            if (timeLeft <= 0) {
+                clearInterval(timer);
+                disableOptions();
+                const currentQuestion = mcqQuestions[currentQuestionIndex];
+                const allButtons = document.querySelectorAll('.option-btn');
+                allButtons[currentQuestion.correct].classList.add('correct');
+                playSound('wrong');
+                showExplanation();
+                document.getElementById('next-btn').style.display = 'block';
+            }
+        }, 1000);
+    }
+
+    function selectAnswer(selectedIndex, btn) {
+        clearInterval(timer);
+        const currentQuestion = mcqQuestions[currentQuestionIndex];
+        const correctIndex = currentQuestion.correct;
+        const allButtons = document.querySelectorAll('.option-btn');
+
+        if (selectedIndex === correctIndex) {
+            btn.classList.add('correct');
+            score++;
+            playSound('correct');
+        } else {
+            btn.classList.add('wrong');
+            allButtons[correctIndex].classList.add('correct');
+            playSound('wrong');
+        }
+
+        disableOptions();
+        showExplanation();
+        document.getElementById('next-btn').style.display = 'block';
+    }
+
+    function disableOptions() {
+        const allButtons = document.querySelectorAll('.option-btn');
+        allButtons.forEach(button => button.classList.add('disabled'));
+    }
+
+    function showExplanation() {
+        const currentQuestion = mcqQuestions[currentQuestionIndex];
+        document.getElementById('explanation-text').innerText = currentQuestion.explanation;
+        document.getElementById('explanation').style.display = 'block';
+        // Scroll to explanation
+        document.getElementById('explanation').scrollIntoView({behavior: 'smooth', block: 'nearest'});
+    }
+
+    function nextQuestion() {
+        currentQuestionIndex++;
+        if (currentQuestionIndex < mcqQuestions.length) {
+            loadQuestion();
+        } else {
+            showResults();
+        }
+    }
+
+    function showResults() {
+        document.getElementById('quiz-screen').classList.remove('active');
+        document.getElementById('result-screen').classList.add('active');
+        
+        const percentage = Math.round((score / mcqQuestions.length) * 100);
+        document.getElementById('final-score').innerText = percentage + "%";
+        
+        let rank = "Need Study (محتاج مذاكرة) 📚";
+        if (percentage >= 90) rank = "Outstanding (عبقري) 🌟";
+        else if (percentage >= 80) rank = "Excellent (ممتاز) 👏";
+        else if (percentage >= 65) rank = "Good Job (جيد جداً) 👍";
+        else if (percentage >= 50) rank = "Passed (مقبول) 😐";
+        
+        document.getElementById('rank-text').innerText = rank;
+
+        const message = `Hello Dr. El-Sayed, I finished the TBL 2 Exam!\nScore: ${percentage}% (${score}/${mcqQuestions.length})\nRank: ${rank}`;
+        const encodedMsg = encodeURIComponent(message);
+        
+        document.getElementById('wa-share').href = `https://wa.me/201065615878?text=${encodedMsg}`;
+    }
+
+    function playSound(type) {
+        const id = type === 'correct' ? 'sound-correct' : 'sound-wrong';
+        document.getElementById(id).play().catch(e => console.log('Audio blocked'));
+    }
+</script>
+</body>
+</html>
